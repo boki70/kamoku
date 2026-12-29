@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<meta name="description" content="簿記3級の勘定科目を、RPG風のバトルで覚える単語帳アプリ">
+<meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png?v=1">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="勘定科目バトル">
+<title>勘定科目バトル</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#000;--ink:#fff;--dim:#8a8a9a;--hot:#fff;--ng:#b98cff;--c0:#f5b045;--c1:#ec6e55;--c2:#7ccf8a;--pu:#b98cff;--c3:#f2b8ae;--c4:#94aec1}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "DotGothic16",monospace;overflow-x:clip;min-height:100vh}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:none;border:0;padding:0;text-align:left}
+button:focus-visible,input:focus-visible{outline:3px solid var(--pu);outline-offset:2px}
+.win{border:3px solid var(--ink);padding:14px 16px;margin-top:14px;background:#000}
+.hot{color:#d9d9e3}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.wrap{max-width:560px;margin:0 auto;padding:14px 14px 40px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px;min-height:40px}
+.top button{border:2px solid var(--dim);padding:2px 10px;min-height:36px;font-size:14px}
+h1{margin:20px 0 10px;text-align:center;font-weight:400}
+h1 .s{display:block;font-size:clamp(18px,5.5vw,24px);letter-spacing:.4em;color:var(--pu);text-shadow:2px 2px 0 #3a2766}
+h1 .b{display:block;font-size:clamp(48px,16vw,66px);line-height:1;letter-spacing:2px;text-shadow:-3px 0 0 #5b3d99,3px 0 0 #5b3d99,0 -3px 0 #5b3d99,0 3px 0 #5b3d99,-3px -3px 0 #5b3d99,3px 3px 0 #5b3d99,-3px 3px 0 #5b3d99,3px -3px 0 #5b3d99,6px 6px 0 var(--pu),7px 7px 0 var(--pu)}
+.en{font-family:"Press Start 2P",monospace;font-size:10px;letter-spacing:1px;line-height:1.8}
+.blink{animation:bl 1s steps(1) infinite}
+.ttl{min-height:78vh;display:flex;flex-direction:column;justify-content:space-between;padding-top:6px}
+.push:focus-visible{outline:none}
+.push{display:block;width:100%;min-height:60px;text-align:center;font-size:12px}
+.sub{text-align:center;color:var(--dim);margin:6px 0 0;font-size:15px}
+.bar{height:10px;border:2px solid var(--ink);margin-top:6px}
+.bar i{display:block;height:100%;background:var(--pu)}
+.prog{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:2px 12px;margin-top:10px;padding-top:10px;border-top:1px dashed #444;font-size:14px;color:var(--dim)}
+.prog b{font-weight:400;color:var(--ink)}
+.menu button{display:block;width:100%;padding:10px 0 10px 26px;min-height:52px;position:relative;font-size:19px}
+.menu button+button{border-top:1px dashed #333}
+.cap{font-size:14px;color:var(--pu);margin:0}
+.menu button:focus::before{content:"▶";position:absolute;left:2px;top:12px;color:var(--pu);animation:bl .8s steps(1) infinite}
+@keyframes bl{50%{opacity:0}}
+.tip{font-size:14px;color:var(--dim);margin:12px 0 0}
+.name input{width:100%;background:#000;border:3px solid var(--ink);padding:10px 12px;font-size:20px;margin-top:10px}
+.go{display:block;width:100%;margin-top:14px;border:3px solid var(--ink);background:var(--ink);color:#000;min-height:52px;text-align:center;font-size:18px}
+.go:disabled{opacity:.4;cursor:default}
+.ic{display:inline-block;vertical-align:middle;image-rendering:pixelated}
+.icons{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.icons button{border:3px solid #444;padding:10px 4px;text-align:center;min-height:80px;display:grid;place-items:center}
+.icons button[aria-pressed=true]{border-color:var(--pu);background:#1c1230}
+.st{display:flex;gap:12px;align-items:center}
+.rst{display:block;margin:18px auto 0;font-size:13px;color:var(--dim);border:1px solid #444;padding:4px 12px;min-height:36px}
+.rules{margin:0;padding-left:1.4em;font-size:15px;line-height:1.7}
+.rules li{margin:0 0 10px}
+.rules li::marker{color:var(--pu)}
+.rules b{font-weight:400;color:var(--pu)}
+.chg{white-space:nowrap;flex:none;font-size:13px;color:var(--dim);border:1px solid #444;padding:2px 8px;min-height:32px;margin-left:auto}
+</style>
+<style>
+.field{text-align:center;padding:26px 8px 18px}
+.state{margin:0;font-size:16px;min-height:1.6em}
+.up,.down{color:var(--pu)}
+.judge{font-size:30px;line-height:1.2;margin:0 0 6px!important}
+.judge.o{color:var(--hot)}.judge.x{color:var(--ng)}
+.msg.ow{border-color:var(--hot)}.msg.xw{border-color:var(--ng)}
+.cmd button{position:relative}
+.mk{position:absolute;top:2px;right:8px;font-size:24px;line-height:1.2}
+.enemy{font-size:clamp(32px,10vw,50px);line-height:1.15;margin:4px 0 0;transition:opacity .4s steps(4)}
+.enemy.dead{opacity:.15}
+.tag{display:inline-block;margin-top:10px;padding:2px 12px;font-size:15px;color:#111;visibility:hidden}
+.tag.show{visibility:visible}
+.msg{min-height:6.4em}
+.msg p{margin:0}
+.cmd{display:grid;gap:8px;margin-top:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cmd button{border:3px solid var(--ink);padding:10px;min-height:54px;text-align:center}
+.cmd small{display:block;font-size:13px;color:var(--dim)}
+.five{grid-template-areas:"a b" "a c" "e d"}
+.five button{color:#fff;background:#000;border-width:4px;font-size:18px}
+.five button:nth-child(1){grid-area:a}.five button:nth-child(2){grid-area:b}.five button:nth-child(3){grid-area:c}.five button:nth-child(4){grid-area:d}.five button:nth-child(5){grid-area:e}
+.five button:hover{background:#1a1a2a}
+.five button:disabled{opacity:.35}
+.cmd button.ok{opacity:1;border-color:var(--ink);box-shadow:0 0 0 3px #000,0 0 0 5px var(--ink)}
+.two button:hover{background:#1a1a3a}
+.two button.ok{background:var(--ink);color:#000}
+.two button.ok small{color:#333}
+.cmd button.ng{opacity:1;border-color:var(--ng)!important;background:#000!important;color:var(--ng)}
+.cmd button.ng small{color:var(--ng)}
+.next{display:block;margin:10px 0 0 auto;min-height:44px;padding:4px 8px;color:var(--hot)}
+.next::after{content:" ▼";animation:bl .8s steps(1) infinite}
+.hit{animation:hit .35s steps(3)}
+@keyframes hit{33%{transform:translateX(-8px)}66%{transform:translateX(8px)}}
+.red{animation:red .4s steps(2)}
+@keyframes red{50%{background:#24103f}}
+.hp{color:var(--ng);letter-spacing:2px;font-size:19px}
+</style>
+<style>
+.big{font-size:30px;line-height:1.2;margin:0}
+.miss button{display:block;width:100%;padding:8px 0;min-height:44px;border-bottom:1px dashed #333}
+.miss button::after{content:" ▶ ずかん";color:var(--dim);font-size:13px}
+.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:14px}
+.btns button{border:3px solid var(--ink);min-height:52px;text-align:center}
+.btns button:first-child{background:var(--ink);color:#000}
+</style>
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.card[hidden]{display:none}
+.card{border:3px solid var(--ink);border-left-width:5px;padding:10px;min-height:120px;display:flex;flex-direction:column;justify-content:space-between;gap:6px}
+.card .n{font-size:19px;line-height:1.3}
+.card .b{display:none}
+.card.on{background:#14143a}
+.card.on .f{display:none}
+.card.on .b{display:block}
+.card .r{font-size:14px;color:var(--hot);display:block}
+.card .m{font-size:14px;line-height:1.45;display:block;margin-top:2px}
+.card .s{font-size:13px;color:var(--dim)}
+.t{display:inline-block;padding:0 6px;font-size:13px;color:#111}
+.srch{width:100%;background:#000;border:3px solid var(--ink);padding:8px 12px;font-size:16px;margin-top:12px}
+.none{color:var(--dim);margin:14px 0 0}
+.filt{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.filt button{border:2px solid var(--dim);padding:4px 12px;min-height:40px;font-size:15px}
+.filt button[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:#000}
+</style>
+<div class="wrap">
+  <div class="top"><span id="hud"></span><span><button id="run" hidden>にげる</button> <button id="mute" aria-pressed="false">♪ ON</button></span></div>
+  <div id="scr"><h1><span class="s">勘定科目</span><span class="b">バトル</span></h1></div>
+</div>
+
+<script>
+{
+const G=['資産','負債','純資産','収益','費用'];
+const C=['var(--c0)','var(--c1)','var(--c2)','var(--c3)','var(--c4)'];
+const D=[
+['現金','げんきん',0,'紙幣や硬貨、すぐお金にかえられる他人振出の小切手など'],
+['小口現金','こぐちげんきん',0,'日々の少額の支払いのために手元に置くお金'],
+['当座預金','とうざよきん',0,'小切手を振り出せる銀行預金'],
+['普通預金','ふつうよきん',0,'いつでも出し入れできる銀行預金'],
+['定期預金','ていきよきん',0,'一定期間は引き出せない銀行預金'],
+['売掛金','うりかけきん',0,'商品を売って、あとで代金を受け取る権利'],
+['クレジット売掛金','クレジットうりかけきん',0,'カード払いで売った代金を、カード会社から受け取る権利'],
+['受取手形','うけとりてがた',0,'手形で、あとで代金を受け取る権利'],
+['電子記録債権','でんしきろくさいけん',0,'電子記録で、あとで代金を受け取る権利'],
+['受取商品券','うけとりしょうひんけん',0,'売上の代金として受け取った商品券'],
+['繰越商品','くりこししょうひん',0,'期末に売れ残っている商品'],
+['前払金','まえばらいきん',0,'商品を受け取る前に支払った手付金'],
+['未収入金','みしゅうにゅうきん',0,'商品以外のものを売って、あとで受け取るお金'],
+['貸付金','かしつけきん',0,'貸したお金。返してもらう権利'],
+['手形貸付金','てがたかしつけきん',0,'手形を受け取ってお金を貸したときの権利'],
+['立替金','たてかえきん',0,'他人の代わりに一時的に支払ったお金'],
+['仮払金','かりばらいきん',0,'内容や金額が決まる前に、とりあえず支払ったお金'],
+['仮払消費税','かりばらいしょうひぜい',0,'商品などを買ったときに支払った消費税'],
+['差入保証金','さしいれほしょうきん',0,'建物などを借りるときに預けた敷金など'],
+['貯蔵品','ちょぞうひん',0,'期末に使い残っている切手や収入印紙'],
+['前払家賃','まえばらいやちん',0,'次の期の分まで先に支払った家賃'],
+['未収家賃','みしゅうやちん',0,'今期の分なのに、まだ受け取っていない家賃'],
+['建物','たてもの',0,'店舗や倉庫、事務所など'],
+['備品','びひん',0,'パソコンや机、陳列棚など'],
+['車両運搬具','しゃりょううんぱんぐ',0,'営業用のトラックや自動車'],
+['土地','とち',0,'店舗や駐車場などの土地'],
+['買掛金','かいかけきん',1,'商品を買って、あとで代金を支払う義務'],
+['支払手形','しはらいてがた',1,'手形で、あとで代金を支払う義務'],
+['電子記録債務','でんしきろくさいむ',1,'電子記録で、あとで代金を支払う義務'],
+['前受金','まえうけきん',1,'商品を渡す前に受け取った手付金'],
+['未払金','みばらいきん',1,'商品以外のものを買って、あとで支払うお金'],
+['借入金','かりいれきん',1,'借りたお金。返す義務'],
+['手形借入金','てがたかりいれきん',1,'手形を渡してお金を借りたときの義務'],
+['当座借越','とうざかりこし',1,'当座預金の残高を超えて引き出した分'],
+['預り金','あずかりきん',1,'従業員の源泉所得税などを一時的に預かったお金'],
+['社会保険料預り金','しゃかいほけんりょうあずかりきん',1,'社会保険料のうち、従業員負担分を預かったもの'],
+['仮受金','かりうけきん',1,'内容がわからないまま、とりあえず受け取ったお金'],
+['仮受消費税','かりうけしょうひぜい',1,'商品などを売ったときに受け取った消費税'],
+['未払消費税','みばらいしょうひぜい',1,'納めるべき消費税のうち、まだ納めていない分'],
+['未払法人税等','みばらいほうじんぜいとう',1,'まだ納めていない法人税・住民税・事業税'],
+['未払配当金','みばらいはいとうきん',1,'株主に払うと決まった、まだ払っていない配当'],
+['前受家賃','まえうけやちん',1,'次の期の分まで先に受け取った家賃'],
+['未払家賃','みばらいやちん',1,'今期の分なのに、まだ支払っていない家賃'],
+['資本金','しほんきん',2,'株主が出資したお金'],
+['利益準備金','りえきじゅんびきん',2,'配当のときに法律で積み立てる利益'],
+['繰越利益剰余金','くりこしりえきじょうよきん',2,'これまでの儲けのうち、会社に残っている分'],
+['売上','うりあげ',3,'商品を売って得た収入'],
+['受取利息','うけとりりそく',3,'貸したお金や預金についた利息'],
+['受取家賃','うけとりやちん',3,'建物などを貸して受け取る家賃'],
+['受取地代','うけとりちだい',3,'土地を貸して受け取る地代'],
+['受取手数料','うけとりてすうりょう',3,'仲介などをして受け取る手数料'],
+['固定資産売却益','こていしさんばいきゃくえき',3,'建物や備品などを帳簿の金額より高く売れた儲け'],
+['償却債権取立益','しょうきゃくさいけんとりたてえき',3,'前期までに貸倒れにした代金を回収できた儲け'],
+['雑益','ざつえき',3,'ほかの科目に当てはまらない少額の収入'],
+['仕入','しいれ',4,'売るための商品を買った代金'],
+['給料','きゅうりょう',4,'従業員に支払う給料'],
+['法定福利費','ほうていふくりひ',4,'社会保険料のうち、会社が負担する分'],
+['広告宣伝費','こうこくせんでんひ',4,'チラシやネット広告などの代金'],
+['発送費','はっそうひ',4,'商品を送るときの送料'],
+['旅費交通費','りょひこうつうひ',4,'電車代やタクシー代、出張の宿泊費'],
+['通信費','つうしんひ',4,'電話代、インターネット代、切手代'],
+['水道光熱費','すいどうこうねつひ',4,'電気・ガス・水道の料金'],
+['消耗品費','しょうもうひんひ',4,'文房具など、すぐ使い切る物の代金'],
+['支払家賃','しはらいやちん',4,'店舗や事務所を借りている家賃'],
+['支払地代','しはらいちだい',4,'土地を借りている地代'],
+['保険料','ほけんりょう',4,'火災保険などの保険料'],
+['租税公課','そぜいこうか',4,'収入印紙代や固定資産税など'],
+['修繕費','しゅうぜんひ',4,'建物や備品の修理代'],
+['支払手数料','しはらいてすうりょう',4,'振込手数料や仲介手数料'],
+['支払利息','しはらいりそく',4,'借りたお金にかかる利息'],
+['減価償却費','げんかしょうきゃくひ',4,'建物や備品の価値が減った分の費用'],
+['貸倒損失','かしだおれそんしつ',4,'売掛金などが回収できなくなった損'],
+['貸倒引当金繰入','かしだおれひきあてきんくりいれ',4,'将来の貸倒れに備えて見積もった費用'],
+['固定資産売却損','こていしさんばいきゃくそん',4,'建物や備品などを帳簿の金額より安く売った損'],
+['雑費','ざっぴ',4,'ほかの科目に当てはまらない少額の費用'],
+['雑損','ざっそん',4,'ほかの科目に当てはまらない少額の損'],
+['法人税、住民税及び事業税','ほうじんぜい、じゅうみんぜいおよびじぎょうぜい',4,'会社の利益にかかる税金']
+];
+const N=D.length,Q=10,MAXHP=3;
+const T=['けいり みならい','ちょうぼ がかり','しわけ せんし','けっさん けんじゃ','ぼき マスター'];
+const ICONS=[
+ ['アイコン1',['........................','........................','........................','........ppppppp.........','.......pppppppppp.......','......ppppppppppp.......','.....pppwwwwwwwppp......','....ppppwwwdwwwpppp.....','....pppwwwwwwwwwppp.....','....ppppppppppppppp.....','....ppppppppppppppp.....','....ppwwkwwwwwkwwpp.....','....ppwwwwwwwwwwwpp.....','....ppwwwwwwwwwwwpp.....','.....pwwwwwwwwwwwp......','......pwwwwwwwwwp.......','.......pppwwwppp........','..........www...........','.........dwwwd..........','........ddddddd.........','......ddpppdpppdd.......','......dpppppppppd.......','.....dpppppppppppd......','....dpppppppppppppd.....']],
+ ['アイコン2',['...........pppppp.......','..........ppppp.........','.........pppppp.........','........ppdppppp........','.......ppdppppppp.......','......ppdpppppppp.......','.....ppdpppppppppp......','....ppppppppppppppp.....','pppppppppppppppppppppppp','pppppppppppppppppppppppp','....ddwwwwwwwwwwwdd.....','....ddwwkwwwwwkwwdd.....','....dwwwwwwwwwwwwwd.....','.....wwwwwwwwwwwww......','.....dwwwwwwwwwwwd......','.....ddwwwwwwwwwdd......','.......dddwwwddd........','..........www...........','.........dwwwd......w...','........ddddddd.....p...','......ddddddddddd...p...','......dddddwddddd...p...','.....ddddddddddddd..p...','....ddddddddddddddd.p...']],
+ ['アイコン3',['........................','........................','........................','........ppppppp.........','.......pppppppppp.......','......ppppppppppp.......','.....ppddddpddddpp......','....pppdppdpdppdppp.....','....ppddppdddppddpp.....','....pppddddwddddppp.....','....pppwwwwwwwwwppp.....','....ppwwkwwwwwkwwpp.....','....ppwwwwwwwwwwwpp.....','....ppwwwwwwwwwwwpp.....','....ppwwwwwwwwwwwpp.....','....pppwwwwwwwwwppp.....','....pp.pppwwwppp.pp.....','....pp....www....pp.....','.........pwwwp..........','........wpppppw.........','......ppwpppppwpp.......','......ppwpppppwpp.......','.....pppwpppppwppp......','....ppppwpppppwpppp.....']]
+];
+const PC={p:'#b98cff',d:'#5b3d99',w:'#fff',k:'#000',g:'#181b1d'};
+const icon=(i,z)=>`<svg class="ic" width="${z}" height="${z}" viewBox="0 0 ${ICONS[i][1].length} ${ICONS[i][1].length}" shape-rendering="crispEdges" aria-hidden="true">${ICONS[i][1].map((r,y)=>[...r].map((c,x)=>c==='.'?'':`<rect x="${x}" y="${y}" width="1" height="1" fill="${PC[c]}"/>`).join('')).join('')}</svg>`;
+const MODES={g:'グループバトル',u:'増えたら？バトル',d:'減ったら？バトル',r:'ランダムバトル'};
+const INFO={
+  g:'勘定科目が あらわれる。<br>資産・負債・純資産・収益・費用のうち、正しい グループの こうげきで たおそう。<br>ボタンの 並びは 左側・右側の 位置と 同じだよ。',
+  u:'勘定科目が 増えて あらわれる。<br>増えたときに 書く側（ホームポジション）で こうげきしよう。<br>左＝借方、右＝貸方。',
+  d:'勘定科目が 減って あらわれる。<br>減ったときは、増えたときの 反対側で こうげきしよう。<br>増えたら？バトルに なれてから ちょうせん。',
+  r:'勘定科目が 増えたり 減ったりして あらわれる。<br>増えたら ホームポジション、減ったら 反対側で こうげきしよう。<br>しわけに いちばん ちかい バトル。'
+};
+const $=s=>document.querySelector(s);
+const scr=$('#scr'),hud=$('#hud'),run=$('#run');
+const h=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let S={name:'',icon:0,exp:0,g:[],u:[],d:[],r:[]};
+try{Object.assign(S,JSON.parse(localStorage.getItem('kq1'))||{})}catch(e){}
+const save=()=>{try{localStorage.setItem('kq1',JSON.stringify(S))}catch(e){}};
+const lv=()=>Math.floor(S.exp/10)+1;
+const rank=()=>T[Math.min(T.length-1,Math.floor((lv()-1)/3))];
+const beaten=()=>new Set([...S.g,...S.u,...S.d,...S.r]);
+const nm=()=>h(S.name||'あなた');
+const tag=g=>`<span class="t" style="background:${C[g]}">${G[g]}</span>`;
+const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+let sound=true,ac=null;
+function beep(f,d,type='square'){
+  if(!sound)return;
+  try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.value=f;
+    g.gain.setValueAtTime(.07,ac.currentTime);g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+d);
+    o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+d);}catch(e){}
+}
+const tune=ns=>ns.forEach((f,k)=>setTimeout(()=>beep(f,.12),k*90));
+
+function title(){
+  run.hidden=true;hud.textContent='';
+  scr.innerHTML=`<div class="ttl">
+    <div class="en" style="display:flex;justify-content:space-between"><span class="hot" style="color:var(--pu)">EXP<br><span style="color:#fff">${String(S.exp).padStart(5,'0')}</span></span><span style="color:var(--pu);text-align:right">HI-LV<br><span style="color:#fff">${String(lv()).padStart(2,'0')}</span></span></div>
+    <div>${'<h1><span class="s">勘定科目</span><span class="b">バトル</span></h1>'}<p class="en" style="text-align:center;color:var(--pu);font-size:8px;margin:18px 0 0">KANJO KAMOKU BATTLE</p></div>
+    <button class="push en blink" id="ps">PUSH START</button>
+    <p class="en" style="text-align:center;color:var(--dim);font-size:8px;margin:0">© 2026 BOKI70</p></div>`;
+  const ps=$('#ps');ps.onclick=()=>{tune([523,659,784,1047]);S.name?home():naming()};ps.focus();
+}
+function naming(){
+  run.hidden=true;hud.textContent='';
+  const again=!!S.name;let pick=S.icon||0;
+  scr.innerHTML=`<h1><span class="s">勘定科目</span><span class="b">バトル</span></h1>
+  <form class="win name" id="nf"><label for="nin">なまえを いれてください</label>
+    <input id="nin" maxlength="8" autocomplete="off" placeholder="8文字まで" value="${h(S.name)}">
+    <p style="margin:14px 0 0">アイコンを えらんでください</p>
+    <div class="icons">${ICONS.map((c,i)=>`<button type="button" data-i="${i}" aria-pressed="${i===pick}" aria-label="${c[0]}">${icon(i,72)}</button>`).join('')}</div>
+    <button class="go" id="ok" ${again?'':'disabled'}>けってい</button></form>`;
+  const i=$('#nin'),ok=$('#ok');
+  i.oninput=()=>ok.disabled=!i.value.trim();
+  scr.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pick=+b.dataset.i;beep(660,.05);scr.querySelectorAll('[data-i]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))});
+  $('#nf').onsubmit=e=>{e.preventDefault();if(!i.value.trim())return;S.name=i.value.trim();S.icon=pick;save();tune([523,659,784,1047]);again?home():welcome()};
+  i.focus();
+}
+function welcome(){
+  scr.innerHTML=`<div class="win"><p style="margin:0">ようこそ、${nm()}。</p>
+    <p style="margin:8px 0 0">簿記3級の 勘定科目が あらわれる せかいへ。</p>
+    <p class="hot" style="margin:8px 0 0">はじめてなら<br>ずかん → グループバトル → 増えたら？バトル の順が おすすめ。</p>
+    <button class="go" id="ok">はじめる</button></div>`;
+  $('#ok').onclick=home;$('#ok').focus();
+}
+
+function home(){
+  run.hidden=false;run.textContent='タイトルへ';back=title;
+  hud.innerHTML=`<span class="en">LV ${String(lv()).padStart(2,'0')}</span>`;
+  scr.innerHTML=`
+  <div class="win"><div class="st">${icon(S.icon||0,48)}<div>${nm()}<br><span class="en">LV ${String(lv()).padStart(2,'0')}</span><br><span style="font-size:15px">${rank()}</span></div><button class="chg" id="chg">かえる</button></div>
+    <div style="font-size:14px;color:var(--dim)">EXP ${S.exp}　つぎのレベルまで あと ${10-S.exp%10}</div>
+    <div class="bar"><i style="width:${S.exp%10*10}%"></i></div>
+    <div class="prog"><span style="grid-column:1/-1">ずかん <b>${beaten().size}/${N}</b></span><span>グループ <b>${S.g.length}/${N}</b></span><span>ランダム <b>${S.r.length}/${N}</b></span>
+      <span>増えたら？ <b>${S.u.length}/${N}</b></span><span>減ったら？ <b>${S.d.length}/${N}</b></span></div></div>
+  <div class="win menu"><button data-go="z">ずかん</button></div>
+  <div class="win menu"><p class="cap">たたかう</p>${Object.entries(MODES).map(([k,t])=>`<button data-go="${k}">${t}</button>`).join('')}</div>
+  <div id="rz" style="display:flex;justify-content:center;gap:10px;margin-top:18px"><button class="rst" id="how" style="margin:0;color:var(--ink);border-color:var(--ink)">つかいかた</button><button class="rst" id="rst" style="margin:0">データを リセット</button></div>`;
+  scr.querySelectorAll('.menu button').forEach(b=>b.onpointerenter=()=>b.focus({preventScroll:true}));
+  scr.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{beep(880,.06);b.dataset.go==='z'?zukan():intro(b.dataset.go)});
+  $('#chg').onclick=naming;
+  $('#how').onclick=()=>{beep(880,.06);howto()};
+  $('#rst').onclick=()=>{
+    $('#rz').style.display='block';$('#rz').innerHTML=`<div class="win" style="border-color:var(--pu)"><p style="margin:0">名前・アイコン・レベル・たおした記録が すべて きえます。<br>ほんとうに リセットしますか？</p>
+      <div class="btns"><button id="no">やめる</button><button id="yes" style="border-color:var(--pu);color:var(--pu)">リセットする</button></div></div>`;
+    $('#no').onclick=home;$('#no').focus();
+    $('#yes').onclick=()=>{S={name:'',icon:0,exp:0,g:[],u:[],d:[],r:[]};try{localStorage.removeItem('kq1')}catch(e){}beep(220,.3);naming()};
+  };
+  scr.querySelector('[data-go]').focus();
+}
+function intro(m){
+  run.hidden=false;run.textContent='もどる';back=home;
+  scr.innerHTML=`<div class="win"><p class="big">${MODES[m]}</p><p style="margin:10px 0 0">${INFO[m]}</p>
+    <p class="tip">HP 3。まちがえると ダメージ。1回 ${Q}こ。</p>
+    <button class="go" id="ok">たたかう</button></div>`;
+  $('#ok').onclick=()=>battle(m);$('#ok').focus();
+}
+
+let B=null;
+function battle(m){
+  tune([523,659,784]);
+  B={m,q:shuffle(D).slice(0,Q),i:0,hp:MAXHP,win:0,exp:0,miss:[],lv0:lv()};
+  B.up=B.q.map(()=>m==='u'?true:m==='d'?false:Math.random()<.5);
+  run.hidden=false;run.textContent='にげる';back=home;
+  turn();
+}
+const hearts=()=>'♥'.repeat(B.hp)+'♡'.repeat(MAXHP-B.hp);
+function turn(){
+  const [n,,g]=B.q[B.i],m=B.m,up=B.up[B.i];
+  hud.innerHTML=`${icon(S.icon||0,24)} <span class="hp">${hearts()}</span>　${B.i+1} / ${Q}`;
+  const st=m==='g'?'':`<span class="${up?'up':'down'}">${up?'▲ 増えた':'▼ 減った'}</span>`;
+  const msg=m==='g'?`${n}が あらわれた！`:`${n}が ${up?'増えて':'減って'} あらわれた！`;
+  const cmd=m==='g'
+    ?`<div class="cmd five">${G.map((x,k)=>`<button data-k="${k}" style="border-color:${C[k]}">${x}</button>`).join('')}</div>`
+    :`<div class="cmd two"><button data-k="0">◀ 左<small>借方</small></button><button data-k="1">右 ▶<small>貸方</small></button></div>`;
+  scr.innerHTML=`<div class="win field" id="f"><p class="state">${st}</p><p class="enemy" id="en">${n}</p>
+    <span class="tag" id="tg" style="background:${C[g]}">${G[g]}</span></div>
+    <div class="win msg" id="msg"><p>${msg}</p><p>${nm()}は どうする？</p></div>${cmd}`;
+  scr.querySelectorAll('.cmd button').forEach(b=>b.onclick=()=>hit(+b.dataset.k));
+}
+function hit(k){
+  const [n,,g]=B.q[B.i],m=B.m,up=B.up[B.i];
+  const left=(g===0||g===4)?up:!up;
+  const ans=m==='g'?g:(left?0:1);
+  const side=ans?'右（貸方）':'左（借方）';
+  const why=m==='g'?`${n}は ${G[g]}`:`${n}は ${G[g]}。${G[g]}が ${up?'増えたら':'減ったら'} ${side}`;
+  const bs=scr.querySelectorAll('.cmd button');
+  bs.forEach(b=>b.disabled=true);bs[ans].classList.add('ok');
+  bs[ans].insertAdjacentHTML('beforeend','<span class="mk">◎</span>');
+  if(k!==ans)bs[k].insertAdjacentHTML('beforeend','<span class="mk">✖</span>');
+  $('#msg').classList.add(k===ans?'ow':'xw');
+  $('#tg').classList.add('show');
+  const atk=m==='g'?`${nm()}の ${G[k]}こうげき！`:`${nm()}の ${k?'右':'左'}こうげき！`;
+  let html;
+  if(k===ans){
+    B.win++;B.exp++;S.exp++;if(!S[m].includes(n))S[m].push(n);save();
+    $('#en').classList.add('dead');tune([784,1047,1319]);
+    html=`<p class="judge o">◎ せいかい！</p><p>${atk} ${n}を たおした！</p><p class="hot">${why}</p>`;
+  }else{
+    B.hp--;B.miss.push(n);bs[k].classList.add('ng');beep(110,.35,'sawtooth');
+    $('#f').classList.add('hit');document.body.classList.add('red');setTimeout(()=>document.body.classList.remove('red'),400);
+    hud.innerHTML=`${icon(S.icon||0,24)} <span class="hp">${hearts()}</span>　${B.i+1} / ${Q}`;
+    html=`<p class="judge x">✖ まちがい！</p><p>${atk} こうげきが きかない！</p><p>${n}の はんげき！ 1の ダメージ</p><p class="hot">${why}</p>`;
+  }
+  const last=B.i===Q-1||B.hp===0;
+  $('#msg').innerHTML=html+`<button class="next" id="nx">${last?'けっか':'つぎへ'}</button>`;
+  const nx=$('#nx');nx.onclick=()=>{B.i++;last?result():turn()};nx.focus();
+}
+function result(){
+  run.hidden=true;
+  const over=B.hp===0,up=lv()>B.lv0;
+  hud.innerHTML=`<span class="en">LV ${String(lv()).padStart(2,'0')}</span>`;
+  tune(over?[392,330,262]:[523,659,784,1047]);
+  if(up)setTimeout(()=>tune([660,880,990,1320]),600);
+  scr.innerHTML=`<div class="win"><p class="big ${over?'':'hot'}">${over?'ゲームオーバー':'せんとう しょうり！'}</p>
+    <p style="margin:8px 0 0">${MODES[B.m]}<br>たおした ${B.win}こ　${B.exp} EXP かくとく</p>
+    ${up?`<p class="hot" style="margin:6px 0 0">${nm()}の レベルが ${lv()}に あがった！　${rank()}</p>`:''}</div>
+    ${B.miss.length?`<div class="win"><p style="margin:0" class="hot">まちがえた 勘定科目</p><div class="miss">${B.miss.map(n=>`<button data-n="${n}">${n}</button>`).join('')}</div></div>`:''}
+    <div class="btns"><button id="re">もういちど</button><button id="hm">ホームへ</button></div>`;
+  scr.querySelectorAll('[data-n]').forEach(b=>b.onclick=()=>zukan(b.dataset.n));
+  $('#re').onclick=()=>battle(B.m);$('#hm').onclick=home;$('#re').focus();
+}
+
+function howto(){
+  run.hidden=false;run.textContent='もどる';back=home;
+  hud.innerHTML='つかいかた';
+  scr.innerHTML=`<div class="win"><ol class="rules">
+    <li><b>ずかん</b>：カードをタップすると、読み方と意味が出る。グループ別の絞りこみや、科目名・よみがなでの検索もできる</li>
+    <li><b>グループバトル</b>：あらわれた勘定科目のグループ（資産・負債・純資産・収益・費用）で こうげきする。ボタンの並びは、左側・右側の位置と同じ</li>
+    <li><b>増えたら？バトル</b>：増えた勘定科目を、増えたときに書く側（ホームポジション）で こうげきする。左＝借方、右＝貸方</li>
+    <li><b>減ったら？バトル</b>：減った勘定科目を、増えたときの反対側で こうげきする</li>
+    <li><b>ランダムバトル</b>：増えた・減ったが まざって出る。仕訳に いちばん近いバトル</li>
+    <li>1回のバトルは10問。まちがえると反撃されて ダメージ。HPは3で、なくなるとゲームオーバー</li>
+    <li>勘定科目を たおすと EXPがたまり、レベルが上がる。レベルが上がると称号が変わる</li>
+    <li>まちがえた勘定科目は、バトルのあとに一覧で出る。タップすると ずかんで見なおせる</li>
+    <li>はじめてなら、ずかん → グループバトル → 増えたら？バトル → 減ったら？バトル → ランダムバトル の順がおすすめ</li>
+    <li>名前とアイコンは、ホームの「かえる」から いつでも変えられる</li>
+    <li>ホーム画面に追加すると、アプリのように使える。iPhone（Safari）は共有ボタン→「ホーム画面に追加」、Android（Chrome）は右上のメニュー→「ホーム画面に追加」</li>
+    <li>合言葉はひらがなで入力（カタカナでもOK）。毎月1日に変わり、noteの記事でお知らせします。iPhoneは、はじめてSafariで開いたときと、ホーム画面に追加したあとにもう1回聞かれる。そのあとは毎月1日以降に初めて開いたときに聞かれる。Androidは、はじめてと毎月1日以降に聞かれる。ブラウザのデータを消したときや、別のスマホで開いたときも聞かれる</li>
+    <li>記録はお使いのスマホ・ブラウザの中に保存される。別のスマホとは共有されない。ホームの「データを リセット」で すべて消せる</li>
+    <li>合言葉は購入者さま専用です。SNSなどへの公開・転載はご遠慮ください</li>
+  </ol></div>
+  <button class="go" id="hx">とじる</button>`;
+  $('#hx').onclick=home;window.scrollTo(0,0);
+}
+let F=-1,QS='';
+const kana=t=>t.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-96));
+function zukan(open){
+  run.hidden=false;run.textContent='もどる';back=home;
+  const bt=beaten();
+  hud.textContent=`ずかん　たおした ${bt.size} / ${N}`;
+  if(open){F=-1;QS=''}
+  const list=D.filter(([n,,g])=>F<0||g===F);
+  scr.innerHTML=`<div class="filt"><button data-f="-1" aria-pressed="${F<0}">すべて</button>${G.map((x,k)=>`<button data-f="${k}" aria-pressed="${F===k}" style="border-color:${C[k]}">${x}</button>`).join('')}</div>
+    <input class="srch" id="qs" type="search" placeholder="科目名か よみがなで けんさく" value="${h(QS)}" aria-label="ずかんを けんさく">
+    <p class="tip">カードを タップすると 読み方と意味が でるよ</p>
+    <div class="cards">${list.map(([n,r,g,mn])=>`<button class="card${n===open?' on':''}" data-c="${n}" data-r="${r}" style="border-left-color:${C[g]}">
+      <span class="f"><span class="n">${n}</span></span>
+      <span class="b"><span class="r">（${r}）</span><span class="m">${mn}</span></span>
+      <span class="s">${tag(g)}${bt.has(n)?' ★たおした':''}</span></button>`).join('')}</div>
+    <p class="none" id="none" hidden>みつかりません</p>`;
+  const qs=$('#qs'),find=()=>{QS=qs.value.trim();const q=kana(QS);let k=0;
+    scr.querySelectorAll('.card').forEach(c=>{const hit=!q||c.dataset.c.includes(QS)||kana(c.dataset.r).startsWith(q);c.hidden=!hit;if(hit)k++});
+    $('#none').hidden=k>0};
+  qs.oninput=find;find();
+  scr.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{F=+b.dataset.f;zukan()});
+  scr.querySelectorAll('.card').forEach(c=>c.onclick=()=>{c.classList.toggle('on');beep(660,.05)});
+  if(open){const c=scr.querySelector(`[data-c="${open}"]`);if(c)c.scrollIntoView({block:'center'})}
+}
+
+let back=home;
+run.onclick=()=>{beep(330,.15);back()};
+$('#mute').onclick=e=>{sound=!sound;e.currentTarget.textContent=sound?'♪ ON':'♪ OFF';e.currentTarget.setAttribute('aria-pressed',String(!sound))};
+title();
+}
+</script>
+<style>
+.gate{position:fixed;inset:0;z-index:200;background:#000;display:grid;place-items:center;padding:20px}
+.gate[hidden]{display:none}
+.gate form{width:min(100%,360px);border:3px solid #fff;padding:24px 20px;color:#fff;background:#000}
+.gate img{width:96px;height:96px;display:block;margin:0 auto 10px;image-rendering:pixelated}
+.gate h2{margin:0 0 4px;text-align:center;font:400 26px "DotGothic16",monospace;text-shadow:2px 2px 0 #5b3d99}
+.gate p{margin:6px 0 14px;color:#d9d9e3;font-size:14px;line-height:1.6}
+.gate label{display:block;font:400 14px "DotGothic16",monospace;color:#b98cff;margin-bottom:6px}
+.gate input{width:100%;min-height:50px;font-size:17px;padding:0 14px;border:3px solid #fff;background:#000;color:#fff;border-radius:0;box-sizing:border-box}
+.gate input:focus{outline:3px solid #b98cff;outline-offset:1px}
+.gate button{width:100%;min-height:52px;margin-top:12px;border:3px solid #fff;background:#fff;color:#000;font:400 19px "DotGothic16",monospace;text-align:center}
+.gate .err{color:#b98cff;min-height:1.4em;margin:10px 0 0;font-size:14px}
+</style>
+<div class="gate" id="gate" hidden><form id="gateForm" autocomplete="off">
+<img src="icon-192.png" alt="">
+<h2>勘定科目バトル</h2>
+<p>noteの記事に載っている「今月の合言葉」を、ひらがなで入力してください。合言葉は毎月1日に変わります。</p>
+<label for="pass">合言葉</label>
+<input id="pass" type="text" inputmode="text" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ひらがなで入力">
+<button type="submit">はじめる</button>
+<p class="err" id="err" role="alert"></p>
+</form></div>
+<script>
+{
+const HASHES={"2026-12": "233e4e4fd674a0eca982809d5123c06615cb677f3fa6a363f82c3ceeb6843fdc", "2027-01": "0952d882a24eeb8c8925962ae5f99ba5bea6d48f28d474b8342dc3ed5d9e8050", "2027-02": "55ab515c92b6dbd9ffae997320f8105ba47ffaa667057e04b46aecdc592d2227", "2027-03": "4dc190ac30f972f58516f8a070ca4fb7dd24c95edd097f3f0b97cee8a3658b3b", "2027-04": "924fb3a6c3e0208e998ffc29ee937a32b029ad92633ed58fb56454fe2579df32", "2027-05": "4bec2c26af4c19c6e40a78b2845892f70933014d2923ea00ec38b983fc63746b", "2027-06": "0c918ef059a1a330d86d53547442462c6a81477c9d1bd4c3912133501517731f", "2027-07": "65e3923c1f4f3dae8773413db65736b1169418b87b2d8b6655c58188c8a58d14", "2027-08": "91f43141d9df603044654b869aeeb2f4eaa5cb1cfd74ea84d10f6c34bf0163b0", "2027-09": "ac388c0a6f13628eba81fc5bf4acd04f388c09cab93fc0e5246fc43948fb2479", "2027-10": "108c4b0adcbf68d77fad09c66a07c313211c2bd04335d56d9d385e2d76b1cd58", "2027-11": "f56afd0f73fb14592307eeeb36d30cce37d6715cb7e928811793d6ad09881a7b", "2027-12": "bd7bbae64e1997771277c55a589c9dab108bc9ac9f2ed574a4002adad3fdda99"};
+const _d=new Date(),MONTH=_d.getFullYear()+"-"+String(_d.getMonth()+1).padStart(2,"0");
+const HASH=HASHES[MONTH]||"none";
+const g=document.getElementById("gate");
+let ok=false;try{ok=localStorage.getItem("boki3_unlock")===HASH}catch(e){}
+if(!ok)ok=document.cookie.split("; ").includes("boki3_unlock="+HASH);
+if(ok){try{localStorage.setItem("boki3_unlock",HASH)}catch(e){}}
+if(!ok){g.hidden=false;if(HASH==="none")document.getElementById("err").textContent="アプリの更新が必要です。noteの記事から最新版を開いてください。";setTimeout(()=>document.getElementById("pass").focus(),50)}
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+document.getElementById("gateForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const v=document.getElementById("pass").value.normalize("NFKC").replace(/\s+/g,"").replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60)).toLowerCase();
+  if(await sha(v)===HASH){try{localStorage.setItem("boki3_unlock",HASH)}catch(_){}document.cookie="boki3_unlock="+HASH+"; max-age=3456000; path=/; SameSite=Lax; Secure";g.hidden=true}
+  else document.getElementById("err").textContent="合言葉が違います。今月の合言葉か確認してください。";
+});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+}
+</script>
+</body>
+</html>
